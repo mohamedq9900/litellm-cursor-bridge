@@ -1,0 +1,14 @@
+[Unit]
+Description=Cursor/Copilot <-> LiteLLM cloudflared named tunnel
+After=cursor-bridge-proxy.service
+Wants=cursor-bridge-proxy.service
+
+[Service]
+# Named tunnel (stable hostname). For a throwaway random URL instead, run the
+# quick tunnel via bridge_tunnel.sh — see README.
+ExecStart=%h/.local/bin/cloudflared --no-autoupdate --config %h/.cloudflared/config.yml tunnel run YOUR_TUNNEL_NAME
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

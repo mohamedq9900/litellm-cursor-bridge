@@ -1,0 +1,69 @@
+# Custom model entries to append under `model_list:` in your LiteLLM config
+# (e.g. Decepticon's ~/.decepticon/config/litellm.yaml). Keys are read from
+# environment variables — NEVER hard-code real keys here.
+#
+# Set in the LiteLLM container/process environment:
+#   OPENROUTER_API_KEY=sk-or-v1-...
+#   DEEPSEEK_API_KEY=sk-...
+model_list:
+  # ---- Claude Code OAuth (subscription) — needs the auth/ provider handler ----
+  # 1M context + extended thinking are injected by the patched
+  # claude_code_handler.py (see claude_code_handler.patch.md).
+  - model_name: auth/claude-opus-4-8
+    litellm_params:
+      model: auth/claude-opus-4-8
+      additional_drop_params: ["temperature"]
+      max_tokens: 64000
+    model_info:
+      max_input_tokens: 1000000
+      max_tokens: 64000
+
+  # Reasoning-effort tiers — handler reads the -xhigh / -max suffix and raises
+  # the thinking budget (xhigh=40k, max=56k), stripping the suffix before the
+  # Anthropic call.
+  - model_name: auth/claude-opus-4-8-xhigh
+    litellm_params: { model: auth/claude-opus-4-8-xhigh, additional_drop_params: ["temperature"], max_tokens: 64000 }
+    model_info: { max_input_tokens: 1000000, max_tokens: 64000 }
+  - model_name: auth/claude-opus-4-8-max
+    litellm_params: { model: auth/claude-opus-4-8-max, additional_drop_params: ["temperature"], max_tokens: 64000 }
+    model_info: { max_input_tokens: 1000000, max_tokens: 64000 }
+  - model_name: auth/claude-opus-4-6
+    litellm_params: { model: auth/claude-opus-4-6, additional_drop_params: ["temperature"], max_tokens: 64000 }
+    model_info: { max_input_tokens: 1000000, max_tokens: 64000 }
+  - model_name: auth/claude-opus-4-6-max
+    litellm_params: { model: auth/claude-opus-4-6-max, additional_drop_params: ["temperature"], max_tokens: 64000 }
+    model_info: { max_input_tokens: 1000000, max_tokens: 64000 }
+
+  # ---- OpenRouter ----
+  # `transforms: [middle-out]` auto-compresses prompts that exceed the model's
+  # context window (instead of a hard 400). Qwen3.7 Max is a real 1M model.
+  - model_name: openrouter/qwen/qwen3.7-max
+    litellm_params:
+      model: openrouter/qwen/qwen3.7-max
+      api_key: os.environ/OPENROUTER_API_KEY
+      max_tokens: 32000
+      extra_body: { transforms: ["middle-out"] }
+    model_info: { max_input_tokens: 1000000, max_tokens: 32000 }
+
+  - model_name: openrouter/moonshotai/kimi-k2.7-code
+    litellm_params:
+      model: openrouter/moonshotai/kimi-k2.7-code
+      api_key: os.environ/OPENROUTER_API_KEY
+      max_tokens: 32000
+      extra_body: { transforms: ["middle-out"] }
+    model_info: { max_input_tokens: 262144, max_tokens: 32000 }
+
+  - model_name: openrouter/z-ai/glm-5.1
+    litellm_params:
+      model: openrouter/z-ai/glm-5.1
+      api_key: os.environ/OPENROUTER_API_KEY
+      max_tokens: 32000
+      extra_body: { transforms: ["middle-out"] }
+    model_info: { max_input_tokens: 200000, max_tokens: 32000 }
+
+  # ---- DeepSeek (native API) ----
+  - model_name: deepseek/deepseek-v4-pro
+    litellm_params:
+      model: deepseek/deepseek-v4-pro
+      api_key: os.environ/DEEPSEEK_API_KEY
+    model_info: { max_input_tokens: 1000000 }

@@ -1,0 +1,8 @@
+# Never commit secrets / credentials
+.env
+*.pem
+*.key
+*credentials*.json
+config.yml
+tunnel_url.txt
+*.log
